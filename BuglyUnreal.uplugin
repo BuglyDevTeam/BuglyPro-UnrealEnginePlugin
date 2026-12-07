@@ -1,0 +1,30 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.0.1",
+	"FriendlyName": "BuglyUnreal",
+	"Description": "BuglyPro Plugin for Unreal Engine.",
+	"Category": "Bugly",
+	"CreatedBy": "Bugly Team",
+	"CreatedByURL": "https://bugly.tds.qq.com/",
+	"DocsURL": "https://bugly.tds.qq.com/docs/sdk/change_log/?current-os=ios",
+	"MarketplaceURL": "",
+	"SupportURL": "https://bugly.tds.qq.com",
+	"EnabledByDefault": true,
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"Installed": true,
+	"Modules": [
+		{
+			"Name": "Bugly",
+			"Type": "RuntimeNoCommandlet",
+			"LoadingPhase": "PostConfigInit"
+		},
+		{
+			"Name": "BuglyEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	],
+	"IsExperimentalVersion": false
+}

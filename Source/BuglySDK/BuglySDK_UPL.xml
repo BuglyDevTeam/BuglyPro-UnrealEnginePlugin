@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+	<init>
+		<log text="Tencent Bugly Plugin for Unreal Init..."/>
+	</init>
+	
+	<baseBuildGradleAdditions>
+		<insert>
+allprojects
+{
+	repositories
+	{ 
+		repositories
+		{
+			flatDir
+			{
+		</insert>
+		<insertValue value="dirs '$S(AbsPluginDir)/Android/'"/>
+		<insertNewline/>
+		<insert>
+			} 
+		}
+	}
+}
+		</insert>
+	</baseBuildGradleAdditions>
+    
+    <resourceCopies>
+        <!-- <copyFile src="$S(PluginDir)/Android/kotlin-android-extensions-runtime-1.6.21.jar" dst="$S(BuildDir)/libs/kotlin-android-extensions-runtime-1.6.21.jar" />
+        <copyFile src="$S(PluginDir)/Android/kotlin-stdlib-1.6.21.jar" dst="$S(BuildDir)/libs/kotlin-stdlib-1.6.21.jar" />
+        <copyFile src="$S(PluginDir)/Android/kotlin-stdlib-jdk8-1.6.21.jar" dst="$S(BuildDir)/libs/kotlin-stdlib-jdk8-1.6.21.jar" /> -->
+    </resourceCopies>
+	
+	<buildGradleAdditions>
+		<insert>
+            dependencies.implementation(name: 'bugly-pro-4.4.6.2', ext: 'aar')
+            <!-- dependencies.implementation(name: 'startup-runtime-1.1.1', ext: 'aar')
+            dependencies.implementation(name: 'tracing-1.0.0', ext: 'aar') -->
+		</insert>
+	</buildGradleAdditions>
+
+	<gameActivityImportAdditions>
+		<!-- <insert>import com.tencent.feedback.eup.CrashReport;</insert>
+		<insertNewLine/> -->
+		<!-- <insert>import com.tencent.feedback.eup.CrashStrategyBean;</insert>
+        <insertNewLine/> -->
+        <insert>import com.tencent.bugly.library.Bugly;</insert>
+        <insertNewLine/>
+        <insert>import com.tencent.bugly.library.BuglyBuilder;</insert>
+		<insertNewLine/>
+		<insert>import com.tencent.bugly.library.BuglyLogLevel;</insert>
+	</gameActivityImportAdditions>
+
+	<gameActivityClassAdditions>
+		<insert>
+	public void AndroidThunkJava_Bugly_StartCrashReport(String AppId, String AppKey, String AppVersion, String AppChannel) {
+        <!-- CrashStrategyBean crashStrategyBean = new CrashStrategyBean();
+        crashStrategyBean.setEnableNativeCrashMonitor(true); // 开启Native Crash监控，建议开启
+        crashStrategyBean.setEnableANRCrashMonitor(true);  // 开启ANR监控，建议开启
+        crashStrategyBean.setEnableCatchAnrTrace(true); // 是否抓取系统ANR Trace文件信息，建议开启
+               
+        CrashReport.initCrashReport(getApplicationContext(), AppId, true, crashStrategyBean); -->
+        
+        BuglyBuilder builder = new BuglyBuilder(AppId, AppKey);
+		builder.setServerHostType(BuglyBuilder.ServerHostTypeBuglyPro);
+		builder.debugMode = true;
+		builder.logLevel = BuglyLogLevel.LEVEL_DEBUG;
+        builder.appVersion = AppVersion;
+        builder.appChannel = AppChannel;
+        Bugly.init(getApplicationContext(), builder);
+
+		Log.warn("Bugly, On AndroidThunkJava_Bugly_StartCrashReport, appid:" + AppId + ", appkey:" + AppKey);
+    }
+
+	public void AndroidThunkJava_Bugly_UpdateAppVersion(String AppVersion) {
+		<!-- CrashReport.setProductVersion(getApplicationContext(), AppVersion); -->
+	}
+
+	public void AndroidThunkJava_Bugly_UpdateUserIdentifier(String UserID) {
+		Log.warn("Bugly, On AndroidThunkJava_Bugly_UpdateUserIdentifier, UserID:" + UserID);
+		Bugly.updateUserId(getApplicationContext(), UserID); //设置userid信息
+	}
+
+	public void AndroidThunkJava_Bugly_UpdateDeviceIdentifier(String DeviceID) {
+		Bugly.updateUniqueId(getApplicationContext(), DeviceID); //设置设备ID
+	}
+
+	public void AndroidThunkJava_Bugly_SetUserValueForKey(String Value, String Key) {
+		Bugly.putUserData(getApplicationContext(), Key, Value);
+	}
+    
+    public void AndroidThunkJava_Bugly_ReportException(int Category, String Name, String Reason, String[] CallStack, Map Info)
+    {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (String string : CallStack) {
+            stringBuilder.append(string).append("\n");
+        }
+        String resultString = stringBuilder.toString();
+		
+		Log.warn("Bugly, On AndroidThunkJava_Bugly_ReportException, Category:" + Category + ", Name:" + Name + ", Reason:" + Reason + ", resultString:" + resultString);
+        Bugly.postException(Category, Name, Reason, resultString, Info);
+    }
+
+	public void AndroidThunkJava_Bugly_SetTag(int Tag) {
+		//
+	}
+
+	public void AndroidThunkJava_Bugly_SetScene(String Scene) {
+		//
+		Bugly.enterScene(Scene);
+	}
+    public void AndroidThunkJava_Bugly_SetAdditionalAttachments(String[] Path) {
+        Bugly.setAdditionalAttachmentPaths(Path); //设置自定义文件路径
+    }
+		</insert>
+	</gameActivityClassAdditions>
+	
+</root>
